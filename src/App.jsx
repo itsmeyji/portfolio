@@ -1,10 +1,11 @@
 import { useEffect, useState } from 'react';
 import { projects } from './data/projects';
-import { enActivities, enEducation, enProjects } from './data/en';
+import { enActivities, enAwards, enEducation, enProjects } from './data/en';
 
 const isEn = new URLSearchParams(window.location.search).get('lang') === 'en';
 const t = (ko, en) => (isEn ? en : ko);
-const localizedProjects = isEn ? projects.map((project) => ({ ...project, ...enProjects[project.title] })) : projects;
+const visibleProjects = projects.filter((project) => !project.hidden);
+const localizedProjects = isEn ? visibleProjects.map((project) => ({ ...project, ...enProjects[project.title] })) : visibleProjects;
 if (isEn) document.documentElement.lang = 'en';
 
 const email = 'jungyunji031023@gmail.com';
@@ -35,7 +36,7 @@ function Header() {
         <a href="#about">About</a>
         <a href="#skills">Skills</a>
         <a href="#projects">Projects</a>
-        <a href="#experience">Experience</a>
+        <a href="#experience">Background</a>
         <a href="#contact">Contact</a>
         <div className="lang-toggle" role="group" aria-label={t('언어 선택', 'Language')}>
           <a href="/" aria-label="한국어" aria-current={isEn ? undefined : 'true'}>
@@ -110,12 +111,12 @@ function About() {
       <div className="section-inner two-column about-grid">
         <div className="about-heading">
           <p className="eyebrow">About</p>
-          <h2>{t('배움을 멈추지 않는 개발자', 'A developer who never stops learning')}</h2>
+          <h2>{t('개발자라는 정의를 넘어, 프로덕트를 완성하는 엔지니어', 'Beyond "Developer": An Engineer Building Complete Products')}</h2>
         </div>
         <div className="lead about-copy">
-          <p>{t('아이디어가 실제 서비스로 구현되는 경험을 통해 개발의 매력에 빠졌습니다.', 'I fell in love with development by seeing ideas become real services.')}</p>
-          <p>{t('안정적인 백엔드 구조를 기반으로, 문제에 따라 프론트엔드 구현과 LLM 연동, 배포 자동화까지 필요한 기술을 직접 익혀 적용해 왔습니다.', 'Building on a stable backend architecture, I have learned and applied whatever each problem requires, including frontend implementation, LLM integration, and deployment automation.')}</p>
-          <p>{t('기능 구현에 그치지 않고, 서비스가 실제로 운영되고 개선되는 과정까지 함께 고민합니다.', 'Beyond implementing features, I also think about how a service is actually operated and improved.')}</p>
+          <p>{t('두 번의 창업팀 경험과 다수의 프로젝트를 거치며 가벼운 웹부터 수백 명 규모의 실서비스까지 폭넓게 경험했습니다.', 'Across two startup ventures and multiple projects, I’ve built everything from simple web pages to production services scaled to hundreds of users.')}</p>
+          <p>{t('프로덕트의 엔드투엔드 과정을 직접 주도하며 서비스의 시작과 성장을 함께해 왔습니다.', 'Leading the end-to-end product lifecycle firsthand, I’ve guided services from zero to growth.')}</p>
+          <p>{t('안정적인 아키텍처 설계에 AI와 데이터 분석 역량을 결합해 한계 없는 엔지니어링을 지향합니다.', 'Blending solid system architecture with AI and data analytics, I pursue engineering without limits.')}</p>
         </div>
       </div>
     </section>
@@ -243,6 +244,16 @@ function Projects() {
                           Site
                         </a>
                       )}
+                      {project.appStore && (
+                        <a className="project-site" href={project.appStore} target="_blank" rel="noreferrer">
+                          App Store
+                        </a>
+                      )}
+                      {project.playStore && (
+                        <a className="project-site" href={project.playStore} target="_blank" rel="noreferrer">
+                          Google Play
+                        </a>
+                      )}
                     </div>
                   </div>
                 </div>
@@ -264,9 +275,14 @@ function Projects() {
                 </button>
                 <div className={`project-detail ${isOpen ? 'is-open' : ''}`}>
                   <div className="project-detail-inner">
-                    {project.screenshot && (
-                      <img className="project-screenshot" src={project.screenshot} alt={t(`${project.title} 화면 예시`, `${project.title} screenshots`)} loading="lazy" />
-                    )}
+                    {project.screenshot &&
+                      (project.screenshotLink ? (
+                        <a href={project.screenshotLink} target="_blank" rel="noreferrer">
+                          <img className="project-screenshot" src={project.screenshot} alt={t(`${project.title} 학회 발표 포스터`, `${project.title} conference poster`)} loading="lazy" />
+                        </a>
+                      ) : (
+                        <img className="project-screenshot" src={project.screenshot} alt={t(`${project.title} 화면 예시`, `${project.title} screenshots`)} loading="lazy" />
+                      ))}
                     {project.demo && (
                       <video className="project-demo" src={project.demo} controls preload="metadata" />
                     )}
@@ -378,13 +394,28 @@ function Experience() {
     },
   ];
 
+  const awards = isEn ? enAwards : [
+    {
+      title: '2026 지역혁신인재양성연합페스티벌 우수상',
+      descriptions: ['AI/DX 산출물 부문 (LedgerGuard)'],
+    },
+    {
+      title: '빅데이터분석기사',
+      descriptions: ['한국데이터산업진흥원'],
+    },
+    {
+      title: 'OPIc IH',
+      descriptions: ['영어 말하기'],
+    },
+  ];
+
   const renderTimelineItems = (items) =>
     items.map((item) => (
       <article className="timeline-item" key={`${item.title}-${item.period}`}>
         <div className="timeline-dot" aria-hidden="true" />
         <div className="timeline-content">
           <h3>
-            {item.title} <span>| {item.period}</span>
+            {item.title} {item.period && <span>| {item.period}</span>}
           </h3>
           {item.descriptions.map((description) =>
             typeof description === 'string' ? (
@@ -405,16 +436,20 @@ function Experience() {
     <section id="experience" className="section">
       <div className="section-inner experience-layout">
         <div>
-          <p className="eyebrow">Experience / Activities</p>
+          <p className="eyebrow">Background</p>
         </div>
         <div className="timeline">
-          <section className="timeline-group" aria-labelledby="education-title">
-            <h2 id="education-title">Education</h2>
-            {renderTimelineItems(education)}
-          </section>
           <section className="timeline-group" aria-labelledby="activities-title">
             <h2 id="activities-title">Activities & Experience</h2>
             {renderTimelineItems(activities)}
+          </section>
+          <section className="timeline-group" aria-labelledby="awards-title">
+            <h2 id="awards-title">Awards & Certifications</h2>
+            {renderTimelineItems(awards)}
+          </section>
+          <section className="timeline-group" aria-labelledby="education-title">
+            <h2 id="education-title">Education</h2>
+            {renderTimelineItems(education)}
           </section>
         </div>
       </div>
